@@ -4,7 +4,8 @@ An industrial field service management system built as a polyrepo microservices 
 
 ## Architecture
 
-![Architecture Diagram](architecture.png)
+<img width="1536" height="1024" alt="Field Service Management Architecture Diagram" src="https://github.com/user-attachments/assets/af61f76a-0f5f-48be-b951-3444061a70ad" />
+
 
 The platform runs across four layers:
 
