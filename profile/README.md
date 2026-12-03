@@ -33,7 +33,7 @@ The platform runs across four layers:
 
 ## Quick Start
 
-All repos must be cloned as siblings inside the same parent folder. The `infra` repo wires everything together via Docker Compose.
+Clone all repos as siblings inside the same parent folder:
 
 ```bash
 mkdir FieldServicePlatform && cd FieldServicePlatform
@@ -45,7 +45,11 @@ git clone https://github.com/FieldServicePlatform/work-order-service
 git clone https://github.com/FieldServicePlatform/technican-dispatch-service
 git clone https://github.com/FieldServicePlatform/mro-inventory-service
 git clone https://github.com/FieldServicePlatform/repair-execution-service
+```
 
+### Option 1 — Docker Compose (local)
+
+```bash
 cd infra
 cp .env.example .env
 docker compose up --build
@@ -53,7 +57,44 @@ docker compose up --build
 
 Open **http://localhost:3000** — login with `admin / admin123`.
 
-For full setup instructions including Kubernetes deployment and dev mode (hot reload), see the [infra README](https://github.com/FieldServicePlatform/infra#readme).
+### Option 2 — Kubernetes (Minikube)
+
+```bash
+# 1. Start minikube
+minikube start
+
+# 2. Build images inside minikube's Docker daemon
+eval $(minikube docker-env)
+cd infra && docker compose build
+
+# 3. Generate secret files from templates (one-time)
+for f in k8s/postgres/postgres-secret.yaml \
+         k8s/rabbitmq/rabbitmq-secret.yaml \
+         k8s/work-order/secret.yaml \
+         k8s/dispatch/secret.yaml \
+         k8s/inventory/secret.yaml \
+         k8s/repair-execution/secret.yaml; do
+  cp ${f}.example $f
+done
+# Edit each file: echo -n 'yourpassword' | base64
+
+# 4. Update image names (one-time)
+cd k8s && ./set-images.sh <your-dockerhub-username>
+
+# 5. Deploy
+./deploy.sh
+
+# 6. Verify
+kubectl get pods -n fieldservice
+```
+
+| Service | URL |
+|---------|-----|
+| Shell | `http://$(minikube ip):30000` |
+| API Gateway | `http://$(minikube ip):30080` |
+| RabbitMQ UI | `http://$(minikube ip):15672` |
+
+For dev mode (hot reload) and full configuration details see the [infra README](https://github.com/FieldServicePlatform/infra#readme).
 
 ---
 
