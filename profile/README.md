@@ -104,8 +104,10 @@ Each repo has its own README covering API reference, RabbitMQ events, configurat
 
 - [infra — Setup & Deployment Guide](https://github.com/FieldServicePlatform/infra#readme)
 - [api-gateway — Routing Table & Configuration](https://github.com/FieldServicePlatform/api-gateway#readme)
+- [frontend-shell — Shell App & Auth Bridge](https://github.com/FieldServicePlatform/frontend-shell#readme)
 - [work-order-service — API, Status Flow & Self-Healing](https://github.com/FieldServicePlatform/work-order-service#readme)
 - [technican-dispatch-service — API & Assignment Flow](https://github.com/FieldServicePlatform/technican-dispatch-service#readme)
+- [mro-inventory-service — API, Parts & Stock Management](https://github.com/FieldServicePlatform/mro-inventory-service#readme)
 - [repair-execution-service — API, Checklists & Inspection Flow](https://github.com/FieldServicePlatform/repair-execution-service#readme)
 
 ---
