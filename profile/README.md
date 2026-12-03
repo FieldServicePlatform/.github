@@ -1,0 +1,84 @@
+# Field Service Management Platform
+
+An industrial field service management system built as a polyrepo microservices platform. Each service is independently deployable with its own backend (Spring Boot) and frontend (React/Vite), composed together through a unified shell application.
+
+## Architecture
+
+![Architecture Diagram](https://raw.githubusercontent.com/FieldServicePlatform/infra/master/docs/architecture.png)
+
+The platform runs across four layers:
+
+| Layer | Description |
+|-------|-------------|
+| **Micro-Frontend Tier** | Shell app at `:3000` composes four React/Vite micro-frontends via iframes. Auth is bridged via `postMessage` so users log in once. |
+| **API Gateway** | Spring Cloud Gateway at `:8080` — single entry point for all client traffic, handles CORS and path routing. |
+| **Microservices Tier** | Four Spring Boot 3 / Java 21 services, each owning its own PostgreSQL schema. Deployed as 2 replicas in Kubernetes. |
+| **Async Event Bus** | RabbitMQ topic exchange (`fieldservice.events`) for event-driven communication — circuit breakers, self-healing retries, and automatic technician release. |
+
+---
+
+## Repositories
+
+| Repo | Port | Description |
+|------|------|-------------|
+| [infra](https://github.com/FieldServicePlatform/infra) | — | Orchestrator — docker-compose, Kubernetes manifests, DB init scripts |
+| [api-gateway](https://github.com/FieldServicePlatform/api-gateway) | 8080 | Spring Cloud Gateway — routes all `/api/*` traffic to downstream services |
+| [frontend-shell](https://github.com/FieldServicePlatform/frontend-shell) | 3000 | Host shell — unified header, auth, launchpad, embeds all micro-frontends |
+| [work-order-service](https://github.com/FieldServicePlatform/work-order-service) | 8081 / 3001 | Work order lifecycle, SLA tracking, self-healing retries via RabbitMQ |
+| [technican-dispatch-service](https://github.com/FieldServicePlatform/technican-dispatch-service) | 8082 / 3002 | Technician registry, skill-based assignment, automatic release on job completion |
+| [mro-inventory-service](https://github.com/FieldServicePlatform/mro-inventory-service) | 8083 / 3003 | Parts catalogue, reservations, stock movements |
+| [repair-execution-service](https://github.com/FieldServicePlatform/repair-execution-service) | 8084 / 3004 | Repair job lifecycle, inspection checklists, time logging |
+
+---
+
+## Quick Start
+
+All repos must be cloned as siblings inside the same parent folder. The `infra` repo wires everything together via Docker Compose.
+
+```bash
+mkdir FieldServicePlatform && cd FieldServicePlatform
+
+git clone https://github.com/FieldServicePlatform/infra
+git clone https://github.com/FieldServicePlatform/api-gateway
+git clone https://github.com/FieldServicePlatform/frontend-shell
+git clone https://github.com/FieldServicePlatform/work-order-service
+git clone https://github.com/FieldServicePlatform/technican-dispatch-service
+git clone https://github.com/FieldServicePlatform/mro-inventory-service
+git clone https://github.com/FieldServicePlatform/repair-execution-service
+
+cd infra
+cp .env.example .env
+docker compose up --build
+```
+
+Open **http://localhost:3000** — login with `admin / admin123`.
+
+For full setup instructions including Kubernetes deployment and dev mode (hot reload), see the [infra README](https://github.com/FieldServicePlatform/infra#readme).
+
+---
+
+## Service READMEs
+
+Each repo has its own README covering API reference, RabbitMQ events, configuration, and monitoring:
+
+- [infra — Setup & Deployment Guide](https://github.com/FieldServicePlatform/infra#readme)
+- [api-gateway — Routing Table & Configuration](https://github.com/FieldServicePlatform/api-gateway#readme)
+- [work-order-service — API, Status Flow & Self-Healing](https://github.com/FieldServicePlatform/work-order-service#readme)
+- [technican-dispatch-service — API & Assignment Flow](https://github.com/FieldServicePlatform/technican-dispatch-service#readme)
+- [repair-execution-service — API, Checklists & Inspection Flow](https://github.com/FieldServicePlatform/repair-execution-service#readme)
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Backend | Java 21, Spring Boot 3.2, Spring Cloud Gateway |
+| Database | PostgreSQL 16, Flyway migrations |
+| Messaging | RabbitMQ 3.13, Spring AMQP |
+| Resilience | Resilience4j Circuit Breaker |
+| Frontend | React 18, Vite, Tailwind CSS |
+| Container | Docker, Docker Compose |
+| Orchestration | Kubernetes (Kustomize) |
+| API Docs | SpringDoc OpenAPI (Swagger UI per service) |
+| Security | Gitleaks (pre-commit + GitHub Actions) |
